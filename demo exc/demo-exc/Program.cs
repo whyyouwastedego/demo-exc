@@ -16,7 +16,7 @@ namespace demo_exc
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new CaptchaForm());
+            Application.Run(new LoginForm());
         }
     }
 }

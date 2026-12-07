@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace demo_exc
 {
-    public partial class CaptchaForm : Form
+    public partial class LoginForm : Form
     {
         private readonly int[] correctOrder = { 2, 1, 4, 3 };
         private readonly List<int> userOrder = new List<int>();
@@ -14,7 +14,7 @@ namespace demo_exc
             new Dictionary<PictureBox, (Control, Point, Size)>();
         private bool captchaPassed;
 
-        public CaptchaForm()
+        public LoginForm()
         {
             InitializeComponent();
             LoadCaptchaImages();
@@ -139,6 +139,55 @@ namespace demo_exc
                     MessageBoxIcon.Warning);
                 ClearCapcha();
             }
+        }
+
+        private void buttonLogin_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(textBoxLogin.Text) ||
+                string.IsNullOrWhiteSpace(textBoxPassword.Text))
+            {
+                MessageBox.Show(
+                    "Введите логин и пароль.",
+                    "Вход",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            if (!captchaPassed)
+            {
+                MessageBox.Show(
+                    "Сначала соберите изображение и проверьте капчу.",
+                    "Вход",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            if (trackBarCaptcha.Value != trackBarCaptcha.Maximum)
+            {
+                MessageBox.Show(
+                    "Передвиньте ползунок до конца.",
+                    "Вход",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return;
+            }
+
+            // До подключения базы показываем меню в режиме просмотра.
+            using (MenuForm menu = new MenuForm())
+            {
+                menu.ShowDialog(this);
+            }
+        }
+
+        private void trackBarCaptcha_ValueChanged(object sender, EventArgs e)
+        {
+            bool sliderPassed = trackBarCaptcha.Value == trackBarCaptcha.Maximum;
+            buttonLogin.Enabled = sliderPassed;
+            labelSliderStatus.Text = sliderPassed
+                ? "Проверка пройдена"
+                : trackBarCaptcha.Value + " / " + trackBarCaptcha.Maximum;
         }
 
         private void ClearCapcha()
