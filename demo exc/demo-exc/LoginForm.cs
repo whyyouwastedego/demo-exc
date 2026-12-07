@@ -83,7 +83,7 @@ namespace demo_exc
                     return;
                 }
 
-                using (MenuForm menu = new MenuForm())
+                using (MenuForm menu = new MenuForm(role))
                 {
                     menu.ShowDialog(this);
                 }
@@ -102,7 +102,7 @@ namespace demo_exc
         {
             role = null;
             errorMessage = null;
-            string passwordHash = GetPasswordHash(password);
+            string passwordHash = AccountSecurity.GetPasswordHash(password);
             string connectionString = Settings.Default.BookstoreDBConnectionString;
 
             using (SqlConnection connection = new SqlConnection(connectionString))
@@ -178,7 +178,11 @@ namespace demo_exc
             return true;
         }
 
-        private static string GetPasswordHash(string password)
+    }
+
+    internal static class AccountSecurity
+    {
+        internal static string GetPasswordHash(string password)
         {
             using (SHA256 sha256 = SHA256.Create())
             {
