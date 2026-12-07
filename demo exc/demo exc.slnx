@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="BookstoreApi/BookstoreApi.csproj" />
   <Project Path="demo-exc/demo-exc.csproj" Id="d9516bca-542a-4cab-aa4f-c0dca2f0796f" />
 </Solution>

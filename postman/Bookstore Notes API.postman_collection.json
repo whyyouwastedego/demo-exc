@@ -1,0 +1,44 @@
+{
+  "info": {
+    "_postman_id": "a20b4c92-7d0d-47b2-97d8-404674649da0",
+    "name": "Bookstore Notes API",
+    "description": "CRUD and response checks for the bookstore notes API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "noteId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Получить все заметки (200 + JSON)",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/notes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.test('Response is valid JSON array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"] } }]
+    },
+    {
+      "name": "Получить заметку по ID (200)",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/notes/{{noteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.test('Response is valid JSON', function () { pm.expect(pm.response.json()).to.be.an('object'); });"] } }]
+    },
+    {
+      "name": "Создать заметку (201)",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Проверить поставку\",\n  \"content\": \"Уточнить дату следующего заказа книг.\",\n  \"userLogin\": \"admin\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/notes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 201', function () { pm.response.to.have.status(201); });", "pm.test('Response is valid JSON', function () { pm.expect(pm.response.json()).to.be.an('object'); });", "if (pm.response.code === 201) pm.collectionVariables.set('noteId', pm.response.json().noteID);"] } }]
+    },
+    {
+      "name": "Изменить заметку (200)",
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Проверить поставку книг\",\n  \"content\": \"Уточнить дату и количество книг в заказе.\",\n  \"userLogin\": \"admin\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/api/notes/{{noteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', function () { pm.response.to.have.status(200); });", "pm.test('Response is valid JSON', function () { pm.expect(pm.response.json()).to.be.an('object'); });"] } }]
+    },
+    {
+      "name": "Удалить заметку (204)",
+      "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/notes/{{noteId}}" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 204', function () { pm.response.to.have.status(204); });"] } }]
+    },
+    {
+      "name": "Проверка 500 (сначала останови SQL Server)",
+      "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/notes" },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 500 when database is unavailable', function () { pm.response.to.have.status(500); });", "pm.test('Error response is valid JSON', function () { pm.expect(pm.response.json()).to.have.property('error'); });"] } }]
+    }
+  ]
+}

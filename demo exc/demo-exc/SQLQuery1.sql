@@ -107,6 +107,32 @@ BEGIN
 END;
 GO
 
+IF OBJECT_ID(N'dbo.Notes', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Notes
+    (
+        NoteID INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Notes PRIMARY KEY,
+        Title NVARCHAR(150) NOT NULL,
+        Content NVARCHAR(2000) NOT NULL,
+        UserLogin NVARCHAR(50) NOT NULL,
+        CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Notes_CreatedAt DEFAULT (SYSDATETIME()),
+        CONSTRAINT CK_Notes_Title CHECK (LEN(LTRIM(RTRIM(Title))) > 0),
+        CONSTRAINT CK_Notes_Content CHECK (LEN(LTRIM(RTRIM(Content))) > 0)
+    );
+END;
+GO
+
+CREATE OR ALTER VIEW dbo.NotesApiView
+AS
+    SELECT NoteID,
+           CONCAT(Title, N' — ', UserLogin) AS DisplayTitle,
+           Content,
+           UserLogin,
+           CreatedAt,
+           CONVERT(NVARCHAR(10), CreatedAt, 104) AS DisplayDate
+    FROM dbo.Notes;
+GO
+
 /* Sample rows for the bookstore tables. */
 IF NOT EXISTS (SELECT 1 FROM dbo.Authors WHERE FirstName = N'Михаил' AND LastName = N'Булгаков')
     INSERT dbo.Authors (FirstName, LastName) VALUES (N'Михаил', N'Булгаков');
@@ -153,6 +179,11 @@ IF NOT EXISTS
     WHERE c.Phone = N'+79990000001'
       AND o.OrderDate = CONVERT(DATETIME2(0), '2025-01-15T12:00:00', 126)
       AND b.ISBN = N'9785170907100';
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Notes WHERE Title = N'Проверить остатки' AND UserLogin = N'admin')
+    INSERT dbo.Notes (Title, Content, UserLogin)
+    VALUES (N'Проверить остатки', N'Сверить количество книг на складе.', N'admin');
 GO
 
 /* Simple query: list books with their authors. */
