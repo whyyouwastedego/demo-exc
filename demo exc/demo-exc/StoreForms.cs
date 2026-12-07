@@ -15,50 +15,28 @@ namespace demo_exc
         public MenuForm(string userRole)
         {
             currentRole = userRole;
-            Text = "Книжный магазин — главное меню";
+            Text = "Меню";
             Name = "MenuForm";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
-            ClientSize = new Size(760, 500);
-            BackColor = Color.FromArgb(246, 247, 244);
-            Font = new Font("Segoe UI", 9F);
+            ClientSize = new Size(700, 250);
 
-            Controls.Add(new Label
-            {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 22F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(35, 45, 55),
-                Location = new Point(34, 24),
-                Text = "Книжный магазин"
-            });
-            Controls.Add(new Label
-            {
-                AutoSize = true,
-                ForeColor = Color.FromArgb(85, 92, 101),
-                Location = new Point(38, 76),
-                Text = "Выберите таблицу для работы с данными"
-            });
-
-            AddMenuButton("Книги", "books", 40, 140);
-            AddMenuButton("Авторы", "authors", 390, 140);
-            AddMenuButton("Покупатели", "customers", 40, 220);
-            AddMenuButton("Заказы", "orders", 390, 220);
-            AddMenuButton("Состав заказа", "orderItems", 40, 300);
+            AddMenuButton("Книги", "books", 20, 16);
+            AddMenuButton("Авторы", "authors", 360, 16);
+            AddMenuButton("Покупатели", "customers", 20, 72);
+            AddMenuButton("Заказы", "orders", 360, 72);
+            AddMenuButton("Состав заказа", "orderItems", 20, 128);
             if (string.Equals(currentRole, "Администратор", StringComparison.OrdinalIgnoreCase))
-                AddMenuButton("Учётные записи", "accounts", 40, 380);
+                AddMenuButton("Учётные записи", "accounts", 360, 128);
 
             Button exitButton = new Button
             {
-                BackColor = Color.FromArgb(230, 233, 228),
-                FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.FromArgb(35, 45, 55),
-                Location = new Point(390, 380),
+                Location = new Point(360, 184),
                 Name = "buttonExit",
-                Size = new Size(300, 54),
-                Text = "Закрыть меню"
+                Size = new Size(300, 40),
+                Text = "Выход"
             };
-            exitButton.FlatAppearance.BorderSize = 0;
             exitButton.Click += delegate { Close(); };
             Controls.Add(exitButton);
         }
@@ -67,17 +45,12 @@ namespace demo_exc
         {
             Button button = new Button
             {
-                BackColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(43, 82, 70),
                 Location = new Point(x, y),
                 Name = "button" + section,
-                Size = new Size(300, 54),
+                Size = new Size(300, 40),
                 Text = text,
                 Tag = section
             };
-            button.FlatAppearance.BorderColor = Color.FromArgb(215, 221, 214);
             button.Click += MenuButton_Click;
             Controls.Add(button);
         }
@@ -116,41 +89,30 @@ namespace demo_exc
 
         protected StoreTableForm(string title)
         {
-            Text = "Книжный магазин — " + title;
+            Text = title;
             Name = GetType().Name;
             StartPosition = FormStartPosition.CenterParent;
-            MinimumSize = new Size(720, 430);
-            Size = new Size(900, 540);
-            BackColor = Color.FromArgb(246, 247, 244);
-            Font = new Font("Segoe UI", 9F);
-
-            Controls.Add(new Label
-            {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 19F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(35, 45, 55),
-                Location = new Point(24, 18),
-                Text = title
-            });
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            ClientSize = new Size(900, 500);
 
             gridTable = new DataGridView
             {
                 AllowUserToAddRows = true,
                 AllowUserToDeleteRows = true,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                Location = new Point(28, 70),
+                Location = new Point(20, 20),
                 Name = "gridTable",
                 ReadOnly = false,
                 RowHeadersVisible = false,
-                Size = new Size(820, 340)
+                Size = new Size(860, 390)
             };
             gridTable.DataBindingComplete += GridTable_DataBindingComplete;
             Controls.Add(gridTable);
 
             Button addButton = new Button
             {
-                Location = new Point(28, 430),
+                Location = new Point(20, 430),
                 Name = "buttonAddRecord",
                 Size = new Size(150, 36),
                 Text = "Добавить строку"
@@ -160,7 +122,7 @@ namespace demo_exc
 
             Button deleteButton = new Button
             {
-                Location = new Point(188, 430),
+                Location = new Point(180, 430),
                 Name = "buttonDeleteRecord",
                 Size = new Size(150, 36),
                 Text = "Удалить строку"
@@ -170,15 +132,11 @@ namespace demo_exc
 
             Button saveButton = new Button
             {
-                BackColor = Color.FromArgb(43, 107, 85),
-                FlatStyle = FlatStyle.Flat,
-                ForeColor = Color.White,
-                Location = new Point(698, 430),
+                Location = new Point(730, 430),
                 Name = "buttonSaveRecords",
                 Size = new Size(150, 36),
                 Text = "Сохранить"
             };
-            saveButton.FlatAppearance.BorderSize = 0;
             saveButton.Click += SaveButton_Click;
             Controls.Add(saveButton);
         }
@@ -330,49 +288,38 @@ namespace demo_exc
 
         public AccountsForm()
         {
-            Text = "Книжный магазин — учётные записи";
+            Text = "Учётные записи";
             Name = "AccountsForm";
             StartPosition = FormStartPosition.CenterParent;
-            MinimumSize = new Size(720, 430);
-            Size = new Size(900, 540);
-            BackColor = Color.FromArgb(246, 247, 244);
-            Font = new Font("Segoe UI", 9F);
-
-            Controls.Add(new Label
-            {
-                AutoSize = true,
-                Font = new Font("Segoe UI", 19F, FontStyle.Bold),
-                ForeColor = Color.FromArgb(35, 45, 55),
-                Location = new Point(24, 18),
-                Text = "Учётные записи"
-            });
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            ClientSize = new Size(900, 500);
 
             accountsGrid = new DataGridView
             {
                 AllowUserToAddRows = false,
                 AllowUserToDeleteRows = false,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = Color.White,
-                Location = new Point(28, 70),
+                Location = new Point(20, 20),
                 Name = "gridAccounts",
                 ReadOnly = true,
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                Size = new Size(820, 350)
+                Size = new Size(860, 390)
             };
             accountsGrid.DataBindingComplete += AccountsGrid_DataBindingComplete;
             Controls.Add(accountsGrid);
 
-            Button addButton = new Button { Location = new Point(28, 435), Name = "buttonAddAccount", Size = new Size(170, 36), Text = "Добавить аккаунт" };
+            Button addButton = new Button { Location = new Point(20, 430), Name = "buttonAddAccount", Size = new Size(170, 32), Text = "Добавить аккаунт" };
             addButton.Click += AddButton_Click;
             Controls.Add(addButton);
 
-            Button deleteButton = new Button { Location = new Point(208, 435), Name = "buttonDeleteAccount", Size = new Size(170, 36), Text = "Удалить аккаунт" };
+            Button deleteButton = new Button { Location = new Point(200, 430), Name = "buttonDeleteAccount", Size = new Size(170, 32), Text = "Удалить аккаунт" };
             deleteButton.Click += DeleteButton_Click;
             Controls.Add(deleteButton);
 
-            Button refreshButton = new Button { Location = new Point(698, 435), Name = "buttonRefreshAccounts", Size = new Size(150, 36), Text = "Обновить" };
+            Button refreshButton = new Button { Location = new Point(730, 430), Name = "buttonRefreshAccounts", Size = new Size(150, 32), Text = "Обновить" };
             refreshButton.Click += delegate { LoadAccounts(); };
             Controls.Add(refreshButton);
             Load += delegate { LoadAccounts(); };
@@ -513,8 +460,6 @@ namespace demo_exc
             MaximizeBox = false;
             MinimizeBox = false;
             ClientSize = new Size(390, 260);
-            Font = new Font("Segoe UI", 9F);
-
             Controls.Add(new Label { AutoSize = true, Location = new Point(24, 22), Text = "Логин" });
             loginBox = new TextBox { Location = new Point(24, 45), Size = new Size(340, 25), Name = "textBoxAccountLogin", MaxLength = 50 };
             Controls.Add(loginBox);
@@ -548,3 +493,4 @@ namespace demo_exc
         }
     }
 }
+
