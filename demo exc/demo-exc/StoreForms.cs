@@ -178,7 +178,7 @@ namespace demo_exc
 
     public sealed class BooksForm : StoreTablePreviewForm
     {
-        public BooksForm() : base("Книги", "ID", "Название", "Автор", "Жанр", "Издательство", "Цена", "Остаток") { }
+        public BooksForm() : base("Книги", "ID", "Название", "Автор", "ISBN", "Цена", "Остаток") { }
     }
 
     public sealed class AuthorsForm : StoreTablePreviewForm
@@ -193,7 +193,7 @@ namespace demo_exc
 
     public sealed class OrdersForm : StoreTablePreviewForm
     {
-        public OrdersForm() : base("Заказы", "ID", "Покупатель", "Дата", "Статус", "Сумма") { }
+        public OrdersForm() : base("Заказы", "ID", "Покупатель", "Дата", "Статус") { }
     }
 
     public sealed class OrderItemsForm : StoreTablePreviewForm
