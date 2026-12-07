@@ -99,6 +99,14 @@ BEGIN
 END;
 GO
 
+/* Demo account for the first login. Password: admin123 (stored as SHA-256). */
+IF NOT EXISTS (SELECT 1 FROM dbo.Accounts WHERE Login = N'admin')
+BEGIN
+    INSERT dbo.Accounts (Login, PasswordHash, UserRole)
+    VALUES (N'admin', N'240BE518FABD2724DDB6F04EEB1DA5967448D7E831C08C8FA822809F74C720A9', N'Администратор');
+END;
+GO
+
 /* Sample rows for the bookstore tables. */
 IF NOT EXISTS (SELECT 1 FROM dbo.Authors WHERE FirstName = N'Михаил' AND LastName = N'Булгаков')
     INSERT dbo.Authors (FirstName, LastName) VALUES (N'Михаил', N'Булгаков');

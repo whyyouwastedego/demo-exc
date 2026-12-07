@@ -45,7 +45,7 @@ namespace demo_exc
             this.trackBarCaptcha = new TrackBar { Location = new Point(320, 372), Maximum = 100, Minimum = 0, Name = "trackBarCaptcha", Size = new Size(202, 45), TabIndex = 4, TickStyle = TickStyle.None };
             this.trackBarCaptcha.ValueChanged += new System.EventHandler(this.trackBarCaptcha_ValueChanged);
             this.labelSliderStatus = new Label { AutoSize = true, ForeColor = Color.FromArgb(85, 92, 101), Location = new Point(320, 416), Name = "labelSliderStatus", Text = "Сдвиньте фрагмент до конца" };
-            this.labelDatabaseNotice = new Label { AutoSize = false, Font = new Font("Segoe UI", 9F), ForeColor = Color.FromArgb(105, 105, 105), Location = new Point(42, 370), Name = "labelDatabaseNotice", Size = new Size(220, 70), Text = "Проверка логина и пароля будет подключена следующим этапом." };
+            this.labelDatabaseNotice = new Label { AutoSize = false, Font = new Font("Segoe UI", 9F), ForeColor = Color.FromArgb(105, 105, 105), Location = new Point(42, 370), Name = "labelDatabaseNotice", Size = new Size(220, 70), Text = "После трёх ошибок учётная запись блокируется." };
             this.SuspendLayout();
             this.BackColor = Color.FromArgb(246, 247, 244);
             this.ClientSize = new Size(760, 470);
