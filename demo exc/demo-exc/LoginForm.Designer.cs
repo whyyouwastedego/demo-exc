@@ -31,7 +31,7 @@ namespace demo_exc
             this.textBoxLogin = new TextBox { Location = new Point(20, 42), Name = "textBoxLogin", Size = new Size(220, 23), TabIndex = 0 };
             this.labelPassword = new Label { AutoSize = true, Location = new Point(20, 82), Name = "labelPassword", Text = "Пароль" };
             this.textBoxPassword = new TextBox { Location = new Point(20, 104), Name = "textBoxPassword", Size = new Size(220, 23), TabIndex = 1, UseSystemPasswordChar = true };
-            this.buttonLogin = new Button { Enabled = false, Location = new Point(20, 145), Name = "buttonLogin", Size = new Size(220, 32), TabIndex = 2, Text = "Войти" };
+            this.buttonLogin = new Button { Enabled = true, Location = new Point(20, 145), Name = "buttonLogin", Size = new Size(220, 32), TabIndex = 2, Text = "Проверить" };
             this.buttonLogin.Click += new System.EventHandler(this.buttonLogin_Click);
 
             this.panelAssembly = new Panel { BackColor = SystemColors.ControlDark, BorderStyle = BorderStyle.FixedSingle, Location = new Point(300, 20), Name = "panelAssembly", Size = new Size(202, 202), TabIndex = 3 };
