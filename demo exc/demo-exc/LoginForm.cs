@@ -44,40 +44,49 @@ namespace demo_exc
         private void trackBarCaptcha_ValueChanged(object sender, EventArgs e)
         {
             pictureBoxPart4.Left = pictureBoxPart2.Right - trackBarCaptcha.Value;
-            buttonLogin.Enabled = trackBarCaptcha.Value == 100;
-            labelSliderStatus.Text = buttonLogin.Enabled
+            labelSliderStatus.Text = trackBarCaptcha.Value == 100
                 ? "Фрагмент установлен"
                 : "Сдвиньте фрагмент до конца";
         }
 
         private void buttonLogin_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(textBoxLogin.Text) ||
-                string.IsNullOrWhiteSpace(textBoxPassword.Text))
+            string login = textBoxLogin.Text.Trim();
+            if (string.IsNullOrWhiteSpace(login))
             {
                 MessageBox.Show(
-                    "Введите логин и пароль.",
-                    "Вход",
+                    "Сначала введи логин, чтобы система знала, какую учётную запись проверять.",
+                    "Проверка капчи",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
-                return;
-            }
-
-            if (trackBarCaptcha.Value != 100)
-            {
-                MessageBox.Show(
-                    "Сначала соберите изображение ползунком.",
-                    "Вход",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                textBoxLogin.Focus();
                 return;
             }
 
             try
             {
+                if (trackBarCaptcha.Value != 100)
+                {
+                    string captchaMessage;
+                    RegisterFailedCaptchaAttempt(login, out captchaMessage);
+                    MessageBox.Show(captchaMessage, "Проверка капчи", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(textBoxPassword.Text))
+                {
+                    MessageBox.Show(
+                        "Капча собрана. Теперь введи пароль.",
+                        "Вход",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    textBoxPassword.Focus();
+                    return;
+                }
+
                 string role;
                 string errorMessage;
-                if (!TryAuthenticate(textBoxLogin.Text.Trim(), textBoxPassword.Text, out role, out errorMessage))
+                if (!TryAuthenticate(login, textBoxPassword.Text, out role, out errorMessage))
                 {
                     MessageBox.Show(errorMessage, "Вход", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
@@ -95,6 +104,56 @@ namespace demo_exc
                     "Ошибка базы данных",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+            }
+        }
+
+        private void RegisterFailedCaptchaAttempt(string login, out string message)
+        {
+            message = null;
+            string connectionString = Settings.Default.BookstoreDBConnectionString;
+
+            using (SqlConnection connection = new SqlConnection(connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand(
+                    "UPDATE dbo.Accounts SET FailedAttempts = FailedAttempts + 1, " +
+                    "IsBlocked = CASE WHEN FailedAttempts + 1 >= 3 THEN 1 ELSE 0 END " +
+                    "OUTPUT inserted.FailedAttempts, inserted.IsBlocked " +
+                    "WHERE Login = @login AND IsBlocked = 0;",
+                    connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            int attempts = reader.GetInt32(0);
+                            bool isBlocked = reader.GetBoolean(1);
+
+                            message = isBlocked
+                                ? "Три неудачные попытки. Учётная запись заблокирована."
+                                : "Капча не собрана. Неудачная попытка: " + attempts + " из 3.";
+                            return;
+                        }
+                    }
+                }
+
+                using (SqlCommand command = new SqlCommand(
+                    "SELECT IsBlocked FROM dbo.Accounts WHERE Login = @login;",
+                    connection))
+                {
+                    command.Parameters.AddWithValue("@login", login);
+                    object result = command.ExecuteScalar();
+                    if (result == null || result == DBNull.Value)
+                    {
+                        message = "Аккаунт с таким логином не найден.";
+                    }
+                    else
+                    {
+                        message = "Эта учётная запись уже заблокирована.";
+                    }
+                }
             }
         }
 
