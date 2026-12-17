@@ -1,0 +1,28 @@
+/* CanneryDB: SQL Server database for a canned-food factory. */
+IF DB_ID(N'CanneryDB') IS NULL CREATE DATABASE CanneryDB;
+GO
+USE CanneryDB;
+GO
+IF OBJECT_ID('dbo.Accounts','U') IS NULL CREATE TABLE dbo.Accounts(AccountID INT IDENTITY PRIMARY KEY,Login NVARCHAR(50) NOT NULL UNIQUE,PasswordHash CHAR(64) NOT NULL,FailedAttempts INT NOT NULL DEFAULT 0,IsBlocked BIT NOT NULL DEFAULT 0,UserRole NVARCHAR(30) NOT NULL DEFAULT N'Пользователь',CONSTRAINT CK_Accounts_Attempts CHECK(FailedAttempts>=0));
+IF OBJECT_ID('dbo.Suppliers','U') IS NULL CREATE TABLE dbo.Suppliers(SupplierID INT IDENTITY PRIMARY KEY,SupplierName NVARCHAR(120) NOT NULL,ContactName NVARCHAR(100),Phone NVARCHAR(30),Address NVARCHAR(200));
+IF OBJECT_ID('dbo.RawMaterials','U') IS NULL CREATE TABLE dbo.RawMaterials(MaterialID INT IDENTITY PRIMARY KEY,MaterialName NVARCHAR(100) NOT NULL,Unit NVARCHAR(20) NOT NULL,StockQuantity DECIMAL(12,2) NOT NULL DEFAULT 0,MinStock DECIMAL(12,2) NOT NULL DEFAULT 0,SupplierID INT NOT NULL REFERENCES dbo.Suppliers(SupplierID),CONSTRAINT CK_RawMaterials_Stock CHECK(StockQuantity>=0 AND MinStock>=0));
+IF OBJECT_ID('dbo.Products','U') IS NULL CREATE TABLE dbo.Products(ProductID INT IDENTITY PRIMARY KEY,ProductName NVARCHAR(120) NOT NULL,Category NVARCHAR(60) NOT NULL,PackageSize NVARCHAR(40) NOT NULL,ShelfLifeMonths INT NOT NULL,SalePrice DECIMAL(10,2) NOT NULL,CONSTRAINT CK_Products_Values CHECK(ShelfLifeMonths>0 AND SalePrice>0));
+IF OBJECT_ID('dbo.Employees','U') IS NULL CREATE TABLE dbo.Employees(EmployeeID INT IDENTITY PRIMARY KEY,FullName NVARCHAR(120) NOT NULL,Position NVARCHAR(80) NOT NULL,Phone NVARCHAR(30),HireDate DATE NOT NULL);
+IF OBJECT_ID('dbo.ProductionBatches','U') IS NULL CREATE TABLE dbo.ProductionBatches(BatchID INT IDENTITY PRIMARY KEY,ProductID INT NOT NULL REFERENCES dbo.Products(ProductID),EmployeeID INT NOT NULL REFERENCES dbo.Employees(EmployeeID),ProductionDate DATE NOT NULL,Quantity INT NOT NULL,BatchStatus NVARCHAR(30) NOT NULL DEFAULT N'Завершена',CONSTRAINT CK_Batches_Quantity CHECK(Quantity>0));
+IF OBJECT_ID('dbo.BatchMaterials','U') IS NULL CREATE TABLE dbo.BatchMaterials(BatchMaterialID INT IDENTITY PRIMARY KEY,BatchID INT NOT NULL REFERENCES dbo.ProductionBatches(BatchID),MaterialID INT NOT NULL REFERENCES dbo.RawMaterials(MaterialID),AmountUsed DECIMAL(12,2) NOT NULL,CONSTRAINT CK_BatchMaterials_Amount CHECK(AmountUsed>0));
+IF OBJECT_ID('dbo.Customers','U') IS NULL CREATE TABLE dbo.Customers(CustomerID INT IDENTITY PRIMARY KEY,CustomerName NVARCHAR(120) NOT NULL,Phone NVARCHAR(30),Address NVARCHAR(200));
+IF OBJECT_ID('dbo.Shipments','U') IS NULL CREATE TABLE dbo.Shipments(ShipmentID INT IDENTITY PRIMARY KEY,BatchID INT NOT NULL REFERENCES dbo.ProductionBatches(BatchID),CustomerID INT NOT NULL REFERENCES dbo.Customers(CustomerID),ShipmentDate DATE NOT NULL,Quantity INT NOT NULL,ShipmentStatus NVARCHAR(30) NOT NULL DEFAULT N'Подготовлена',CONSTRAINT CK_Shipments_Quantity CHECK(Quantity>0));
+GO
+/* Demo login: admin / admin123. Password stored as SHA-256. */
+IF NOT EXISTS(SELECT 1 FROM dbo.Accounts WHERE Login=N'admin') INSERT dbo.Accounts(Login,PasswordHash,UserRole) VALUES(N'admin',N'240BE518FABD2724DDB6F04EEB1DA5967448D7E831C08C8FA822809F74C720A',N'Администратор');
+IF NOT EXISTS(SELECT 1 FROM dbo.Suppliers) INSERT dbo.Suppliers(SupplierName,ContactName,Phone,Address) VALUES(N'АгроПоставка',N'Иван Сергеев',N'+7-900-111-22-33',N'Москва'),(N'УпакСервис',N'Анна Петрова',N'+7-900-222-33-44',N'Тула');
+IF NOT EXISTS(SELECT 1 FROM dbo.RawMaterials) INSERT dbo.RawMaterials(MaterialName,Unit,StockQuantity,MinStock,SupplierID) VALUES(N'Говядина',N'кг',500,100,1),(N'Томаты',N'кг',320,80,1),(N'Огурцы',N'кг',250,60,1),(N'Жестяная банка 0,5 л',N'шт',2500,500,2),(N'Соль',N'кг',90,20,1);
+IF NOT EXISTS(SELECT 1 FROM dbo.Products) INSERT dbo.Products(ProductName,Category,PackageSize,ShelfLifeMonths,SalePrice) VALUES(N'Тушёнка говяжья',N'Мясные консервы',N'500 г',36,185),(N'Томаты в собственном соку',N'Овощные консервы',N'Банка 720 мл',24,120),(N'Огурцы маринованные',N'Овощные консервы',N'Банка 680 г',18,145);
+IF NOT EXISTS(SELECT 1 FROM dbo.Employees) INSERT dbo.Employees(FullName,Position,Phone,HireDate) VALUES(N'Иванов Сергей Петрович',N'Начальник смены',N'+7-901-100-10-10','2022-03-14'),(N'Петров Алексей Игоревич',N'Оператор линии',N'+7-901-200-20-20','2023-06-01'),(N'Сидорова Анна Викторовна',N'Технолог',N'+7-901-300-30-30','2021-11-20');
+IF NOT EXISTS(SELECT 1 FROM dbo.ProductionBatches) INSERT dbo.ProductionBatches(ProductID,EmployeeID,ProductionDate,Quantity,BatchStatus) VALUES(1,1,'2026-12-10',500,N'Завершена'),(2,2,'2026-12-11',350,N'Завершена'),(3,3,'2026-12-12',400,N'Завершена');
+IF NOT EXISTS(SELECT 1 FROM dbo.BatchMaterials) INSERT dbo.BatchMaterials(BatchID,MaterialID,AmountUsed) VALUES(1,1,200),(1,4,500),(1,5,5),(2,2,150),(2,4,350),(2,5,3),(3,3,180),(3,4,400),(3,5,4);
+IF NOT EXISTS(SELECT 1 FROM dbo.Customers) INSERT dbo.Customers(CustomerName,Phone,Address) VALUES(N'ООО ТоргСеть',N'+7-495-100-00-01',N'Москва'),(N'Магазин Продукты',N'+7-4872-100-00-02',N'Тула');
+IF NOT EXISTS(SELECT 1 FROM dbo.Shipments) INSERT dbo.Shipments(BatchID,CustomerID,ShipmentDate,Quantity,ShipmentStatus) VALUES(1,1,'2026-12-13',200,N'Отгружена'),(2,2,'2026-12-14',100,N'Подготовлена');
+GO
+SELECT p.ProductName,e.FullName,b.ProductionDate,b.Quantity,b.BatchStatus FROM dbo.ProductionBatches b JOIN dbo.Products p ON p.ProductID=b.ProductID JOIN dbo.Employees e ON e.EmployeeID=b.EmployeeID ORDER BY b.ProductionDate;
+SELECT MaterialName,StockQuantity,MinStock,Unit FROM dbo.RawMaterials WHERE StockQuantity<=MinStock;
